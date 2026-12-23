@@ -1,0 +1,1 @@
+import './connection';console.log('Demonstration database ready');

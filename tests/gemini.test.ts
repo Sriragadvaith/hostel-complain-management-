@@ -1,0 +1,9 @@
+import {beforeAll,test,expect,vi} from 'vitest';
+process.env.DB_PATH='data/gemini-test-'+Date.now()+'.db';process.env.GEMINI_API_KEY='fictional-unit-test-key';process.env.GEMINI_MODEL='gemini-3.1-flash-lite';
+const mocks=vi.hoisted(()=>({generate:vi.fn(),get:vi.fn().mockResolvedValue({})}));
+vi.mock('@google/genai',()=>({FunctionCallingConfigMode:{ANY:'ANY'},GoogleGenAI:class{models={get:mocks.get,generateContent:mocks.generate}}}));
+let service:typeof import('../src/services/gemini');beforeAll(async()=>{service=await import('../src/services/gemini')});const fallback={category:'Electrical',provider:'LOCAL FALLBACK'};
+test('validated read-only tool rejects unapproved tools and categories',()=>{expect(service.executeRoutingTool('routeToDepartment',{category:'Internet'}).department).toBe('IT');expect(()=>service.executeRoutingTool('approvePass',{})).toThrow();expect(()=>service.executeRoutingTool('routeToDepartment',{category:'Root'})).toThrow()});
+test('connection failure reports truthful status without error detail',async()=>{mocks.generate.mockRejectedValueOnce({status:503,message:'sensitive upstream diagnostic'});const r=await service.inferComplaint('Fictional fan failure',fallback);expect(r.provider).toBe('CONNECTION ERROR');expect(service.providerStatus().status).toBe('CONNECTION ERROR');expect(JSON.stringify(r)).not.toContain('sensitive')});
+test('rate limit is distinguished',async()=>{mocks.generate.mockRejectedValueOnce({status:429});expect((await service.inferComplaint('Fan failed',fallback)).provider).toBe('RATE LIMITED')});
+test('invalid structured response never reports live success',async()=>{mocks.generate.mockResolvedValueOnce({functionCalls:[{name:'routeToDepartment',args:{category:'Electrical'}}],candidates:[{content:{role:'model',parts:[]}}]}).mockResolvedValueOnce({text:'{"category":"Invalid"}'});expect((await service.inferComplaint('Fan failed',fallback)).provider).toBe('CONNECTION ERROR')});
