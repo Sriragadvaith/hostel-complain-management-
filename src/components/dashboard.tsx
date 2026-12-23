@@ -1,6 +1,7 @@
 "use client";
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import {
   Activity,
   Building2,
@@ -17,6 +18,9 @@ import {
   QrCode,
 } from 'lucide-react';
 import { ResponsiveContainer, BarChart, Bar, XAxis, Tooltip } from 'recharts';
+
+const CommandNetwork3D = dynamic(() => import('./three/CommandNetwork3D'), { ssr: false });
+const HostelTwin3D = dynamic(() => import('./three/HostelTwin3D'), { ssr: false });
 
 const AGENT_NAMES = [
   'Triage',
@@ -98,10 +102,13 @@ export default function Dashboard({ view }: { view: string }) {
   const [passActionResult, setPassActionResult] = useState<any>(null);
   const [agentFilter, setAgentFilter] = useState('All');
   const [now, setNow] = useState(() => Date.now());
+  const signingOut = useRef(false);
 
   async function refresh() {
+    if (signingOut.current) return;
     try {
       const r = await fetch('/api/state');
+      if (signingOut.current) return;
       if (r.status === 401) {
         location.href = '/login?next=' + encodeURIComponent(location.pathname + location.search);
         return;
@@ -203,6 +210,7 @@ export default function Dashboard({ view }: { view: string }) {
           <button
             className="ghost"
             onClick={async () => {
+              signingOut.current = true;
               await action('logout', {});
               location.href = '/login';
             }}
@@ -553,44 +561,27 @@ export default function Dashboard({ view }: { view: string }) {
               </div>
             )}
 
-            <svg className="agent-network" viewBox="0 0 800 190" role="img" aria-label="Agent network based on recorded operations">
-              <circle cx="400" cy="95" r="40" fill="#153d3b" stroke="#2dd4bf" strokeWidth="1.5" />
-              <text x="400" y="98" textAnchor="middle" fill="#5eead4" fontSize="10">
-                ORCHESTRATOR
-              </text>
-              {AGENT_NAMES.map((agent, i) => {
-                const x = 75 + (i % 5) * 162;
-                const y = i < 5 ? 24 : 166;
-                const recent = operations.some((h: any) => h.agent === agent && now - h.created < 20000);
-                const pendingWatch =
-                  (agent === 'Monitoring' || agent === 'Escalation') && pendingJobs.some((j: any) => j.due - now <= 60000);
-                const activeNode = recent || pendingWatch;
-                return (
-                  <g key={agent}>
-                    <line
-                      x1="400"
-                      y1="95"
-                      x2={x}
-                      y2={y}
-                      stroke={activeNode ? '#2dd4bf' : '#25334b'}
-                      strokeWidth={activeNode ? 2 : 1}
-                      className={activeNode ? 'event-connection' : ''}
-                    />
-                    <circle cx={x} cy={y} r="9" fill={activeNode ? '#2dd4bf' : '#263951'} />
-                    <text x={x} y={y + (i < 5 ? 24 : -16)} textAnchor="middle" fill={activeNode ? '#e2e8f0' : '#94a3b8'} fontSize="9">
-                      {agent}
-                    </text>
-                  </g>
-                );
-              })}
-            </svg>
+            <CommandNetwork3D
+              operations={operations}
+              pendingJobs={pendingJobs}
+              selectedAgent={agentFilter === 'All' ? null : agentFilter}
+              onSelectAgent={(agent) => setAgentFilter((prev) => (prev === agent ? 'All' : agent))}
+              providerStatus={data.provider}
+              height={440}
+            />
 
             <div className="agents">
               {AGENT_NAMES.map((agent) => {
                 const events = operations.filter((h: any) => h.agent === agent);
                 const isRecent = events.some((h: any) => now - h.created < 20000);
+                const isSelected = agentFilter === agent;
                 return (
-                  <article key={agent} className={isRecent ? 'agent-active' : ''}>
+                  <article
+                    key={agent}
+                    className={isRecent || isSelected ? 'agent-active' : ''}
+                    onClick={() => setAgentFilter((prev) => (prev === agent ? 'All' : agent))}
+                    style={{ cursor: 'pointer' }}
+                  >
                     <Network />
                     <h3>{agent}</h3>
                     <span className="pill">{isRecent ? 'ACTIVE' : events.length ? 'COMPLETED' : 'IDLE'}</span>
@@ -726,6 +717,20 @@ export default function Dashboard({ view }: { view: string }) {
                 </div>
               </div>
               <p>Room-level maintenance · confidential reports excluded</p>
+              <HostelTwin3D
+                complaints={active}
+                incidents={data.incidents || []}
+                activeBlock={block}
+                activeFloor={floor}
+                onSelectBlock={(b) => b !== 'ALL' && setBlock(b)}
+                onSelectFloor={(f) => f && setFloor(f)}
+                onSelectRoom={(blk, room, matches) =>
+                  matches.length
+                    ? setSelected(matches[0])
+                    : setError(`Block ${blk}, room ${room}: no active maintenance reports.`)
+                }
+                height={380}
+              />
               <div className="rooms">
                 {Array.from({ length: 10 }, (_, i) => {
                   const room = String(floor * 100 + i + 1);
@@ -763,9 +768,9 @@ export default function Dashboard({ view }: { view: string }) {
               <p>Authorized non-confidential records, including seeded history.</p>
               <ResponsiveContainer width="100%" height={200}>
                 <BarChart data={counts}>
-                  <XAxis dataKey="name" tick={{ fill: '#94a3b8', fontSize: 11 }} />
-                  <Tooltip contentStyle={{ background: '#172033', border: 'none' }} />
-                  <Bar dataKey="total" fill="#2dd4bf" radius={[5, 5, 0, 0]} />
+                  <XAxis dataKey="name" tick={{ fill: '#b8b8b8', fontSize: 11 }} />
+                  <Tooltip contentStyle={{ background: '#080808', border: '1px solid rgba(255,255,255,0.2)', color: '#ffffff' }} />
+                  <Bar dataKey="total" fill="#e8e8e8" radius={[3, 3, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
               <h3>Preventive insight</h3>

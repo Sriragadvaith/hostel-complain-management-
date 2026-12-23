@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Building2 } from 'lucide-react';
+import AuthVisualStage from '../../components/ui/AuthVisualStage';
 
 export default function ForgotPassword() {
   const [token, setToken] = useState('');
@@ -22,8 +23,15 @@ export default function ForgotPassword() {
   }, []);
 
   return (
-    <main className="login">
-      <form
+    <main className="portal-login">
+      <AuthVisualStage
+        eyebrow="CREDENTIAL RECOVERY"
+        title="Secure password reset."
+        subtitle="Recovery tokens invalidate every active session immediately upon reset completion."
+        phaseLabel="HM-RECOVERY // TOKEN GUARD"
+      />
+      <section className="panel login-card corner-brackets">
+        <form
         onSubmit={async (e) => {
           e.preventDefault();
           setBusy(true);
@@ -101,7 +109,8 @@ export default function ForgotPassword() {
 
         <button disabled={busy}>{busy ? 'Submitting…' : token ? 'Update Password' : 'Check Recovery Status'}</button>
         <Link href="/login?mode=real">← Back to Sign In</Link>
-      </form>
+        </form>
+      </section>
     </main>
   );
 }

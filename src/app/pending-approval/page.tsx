@@ -1,14 +1,17 @@
 import Link from 'next/link';
-import { Building2, Clock } from 'lucide-react';
+import { Clock } from 'lucide-react';
+import AuthVisualStage from '../../components/ui/AuthVisualStage';
 
 export default function PendingApproval() {
   return (
-    <main className="login">
-      <section className="panel" style={{ width: 'min(480px, 92vw)', padding: 36 }}>
-        <Link href="/" className="brand" style={{ marginBottom: 24 }}>
-          <Building2 />
-          HostelMind <span>AI</span>
-        </Link>
+    <main className="portal-login">
+      <AuthVisualStage
+        eyebrow="HOSTEL RESIDENCY CHECK"
+        title="Pending Warden verification."
+        subtitle="Students outside the pre-approved roster await manual residency validation by an authorized Warden before portal access unlocks."
+        phaseLabel="HM-GATE // PENDING REVIEW"
+      />
+      <section className="panel login-card corner-brackets">
         <span className="eyebrow">HOSTEL RESIDENCY CHECK</span>
         <h1 style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <Clock size={26} color="#f59e0b" /> Pending Approval

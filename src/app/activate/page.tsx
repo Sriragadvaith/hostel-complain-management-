@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Building2 } from 'lucide-react';
+import AuthVisualStage from '../../components/ui/AuthVisualStage';
 
 export default function ActivateStaff() {
   const [token, setToken] = useState('');
@@ -30,8 +31,15 @@ export default function ActivateStaff() {
   }, []);
 
   return (
-    <main className="login">
-      <form
+    <main className="portal-login">
+      <AuthVisualStage
+        eyebrow="STAFF INVITATION"
+        title="Authorized role activation."
+        subtitle="Activated department administrators, technicians, wardens, and gate staff receive role-scoped operational authority."
+        phaseLabel="HM-STAFF // INVITE ACTIVATION"
+      />
+      <section className="panel login-card corner-brackets">
+        <form
         onSubmit={async (e) => {
           e.preventDefault();
           setBusy(true);
@@ -97,7 +105,8 @@ export default function ActivateStaff() {
           <p>{token ? 'Checking invitation…' : 'No invitation token provided.'}</p>
         )}
         <Link href="/login?mode=real">← Go to Sign In</Link>
-      </form>
+        </form>
+      </section>
     </main>
   );
 }

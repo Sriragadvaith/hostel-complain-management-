@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Building2 } from 'lucide-react';
+import AuthVisualStage from '../../components/ui/AuthVisualStage';
 
 export default function VerifyAccount() {
   const [token, setToken] = useState('');
@@ -41,8 +42,15 @@ export default function VerifyAccount() {
   }, []);
 
   return (
-    <main className="login">
-      <form
+    <main className="portal-login">
+      <AuthVisualStage
+        eyebrow="ACCOUNT VERIFICATION"
+        title="Residency & token verification."
+        subtitle="Email verification confirms ownership, while hostel residency remains strictly enforced via roster or Warden approval."
+        phaseLabel="HM-VERIFY // DUAL GATE"
+      />
+      <section className="panel login-card corner-brackets">
+        <form
         onSubmit={(e) => {
           e.preventDefault();
           runVerify(token);
@@ -80,7 +88,8 @@ export default function VerifyAccount() {
         </label>
         <button disabled={busy}>{busy ? 'Verifying…' : 'Verify Token'}</button>
         <Link href="/login?mode=real">← Back to Sign In</Link>
-      </form>
+        </form>
+      </section>
     </main>
   );
 }

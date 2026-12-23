@@ -1,7 +1,8 @@
 "use client";
 import { useState } from 'react';
 import Link from 'next/link';
-import { Building2, UserPlus, CheckCircle2 } from 'lucide-react';
+import { UserPlus, CheckCircle2 } from 'lucide-react';
+import AuthVisualStage from '../../components/ui/AuthVisualStage';
 
 export default function SignUp() {
   const [form, setForm] = useState({
@@ -26,23 +27,16 @@ export default function SignUp() {
 
   return (
     <main className="portal-login" style={{ alignItems: 'start' }}>
-      <div className="login-intro">
-        <Link href="/" className="brand">
-          <Building2 />
-          HostelMind <span>AI</span>
-        </Link>
-        <span className="eyebrow">REAL HOSTEL RESIDENCY REGISTRATION</span>
-        <h1>
-          Student portal
-          <br />
-          registration.
-        </h1>
-        <p>
-          Create your verified student account. Complaints, outpasses, and confidential threads bind automatically to your
-          registered identity and room.
-        </p>
-        <div className="actions">
-          <Link className="secondary button" href="/login?mode=real">
+      <div style={{ display: 'grid', gap: 16 }}>
+        <AuthVisualStage
+          eyebrow="REAL HOSTEL RESIDENCY REGISTRATION"
+          title="Verified student onboarding."
+          subtitle="Complaints, outpasses, gatepasses, and confidential welfare threads bind automatically to your registered identity and room allocation."
+          phaseLabel="HM-SIGNUP // ROSTER VERIFIED"
+          footerNote="Strict Student Role Enforcement"
+        />
+        <div className="actions" style={{ margin: 0 }}>
+          <Link className="secondary button" href="/login?mode=real" data-magnetic="true">
             Already registered? Sign in →
           </Link>
           <Link className="secondary button" href="/login?mode=demo">
@@ -51,7 +45,7 @@ export default function SignUp() {
         </div>
       </div>
 
-      <section className="panel login-card" style={{ maxWidth: 720 }}>
+      <section className="panel login-card corner-brackets" style={{ maxWidth: 720 }}>
         <h2>
           <UserPlus size={20} style={{ verticalAlign: 'middle', marginRight: 8 }} />
           Create Student Account

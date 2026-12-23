@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Building2, GraduationCap, Wrench, ShieldCheck, KeyRound } from 'lucide-react';
+import { GraduationCap, Wrench, ShieldCheck, KeyRound } from 'lucide-react';
+import AuthVisualStage from '../../components/ui/AuthVisualStage';
 
 export default function Login() {
   const [envMode, setEnvMode] = useState<'auto' | 'real' | 'demo'>('auto');
@@ -39,33 +40,28 @@ export default function Login() {
 
   return (
     <main className="portal-login">
-      <div className="login-intro">
-        <a href="/" className="brand">
-          <Building2 />
-          HostelMind <span>AI</span>
-        </a>
-        <span className="eyebrow">ONE HOSTEL. REAL ACCOUNTS & ISOLATED DEMO.</span>
-        <h1>
-          A better hostel day
-          <br />
-          starts here.
-        </h1>
-        <p>
-          From the first report to the final confirmation,
-          <br />
-          everyone has a place in the process.
-        </p>
-        <div className="actions">
-          <Link className="secondary button" href="/signup">
+      <div style={{ display: 'grid', gap: 16 }}>
+        <AuthVisualStage
+          eyebrow="ONE HOSTEL · REAL ACCOUNTS & ISOLATED DEMO"
+          title="Autonomous residency access."
+          subtitle="From the first complaint to confirmed resolution, every student, specialist, warden, and gate officer operates on one synchronized intelligence layer."
+          phaseLabel="HM-ACCESS // SPLIT PORTAL"
+          footerNote={isRealOnly ? 'Production Residency Scope' : 'Demo & Real Mode Ready'}
+        />
+        <div className="actions" style={{ margin: 0 }}>
+          <Link className="secondary button" href="/signup" data-magnetic="true">
             Student Sign Up →
           </Link>
           <Link className="secondary button" href="/forgot-password">
             Forgot Password
           </Link>
+          <Link className="secondary button" href="/verify-account">
+            Verify Account
+          </Link>
         </div>
       </div>
 
-      <section className="panel login-card">
+      <section className="panel login-card corner-brackets">
         <div className="portal-tabs" style={{ marginBottom: 14 }}>
           <button
             type="button"
