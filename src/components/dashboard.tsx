@@ -336,7 +336,17 @@ export default function Dashboard({ view }: { view: string }) {
           </section>
         )}
 
-        {view === 'demo' && (
+        {view === 'demo' && !data.demo && (
+          <section className="panel">
+            <h2>Demo Mode Only</h2>
+            <p>
+              Real Hostel accounts are strictly isolated from fictional demonstration workflows. Sign in at{' '}
+              <Link href="/login?mode=demo">Experience Demo</Link> to run Scenarios A–H.
+            </p>
+          </section>
+        )}
+
+        {view === 'demo' && data.demo && (
           <section className="panel">
             <div className="section-heading">
               <div>
